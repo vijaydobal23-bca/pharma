@@ -1,8 +1,10 @@
 const mongoose = require('mongoose');
+const dns = require('dns');
+dns.setServers(['1.1.1.1', '8.8.8.8']);
 
 const connectDB = async () => {
   try {
-    const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/pharma_db';
+    const mongoUri = process.env.MONGODB_URI ;
     const conn = await mongoose.connect(mongoUri);
     console.log(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
@@ -10,6 +12,6 @@ const connectDB = async () => {
     process.exit(1);
   }
 };
-
+  
 module.exports = connectDB;
 
