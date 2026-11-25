@@ -42,7 +42,7 @@ const getCookieOptions = () => {
   return {
     httpOnly: true, // Prevents client-side JS from reading the cookie (mitigating XSS)
     secure: isProduction, // HTTPS only in production
-    sameSite: isProduction ? 'strict' : 'lax', // CSRF protection
+    sameSite: isProduction ? 'none' : 'lax', // Required for cross-site cookies (Vercel <-> Render) over HTTPS
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in milliseconds
   };
 };

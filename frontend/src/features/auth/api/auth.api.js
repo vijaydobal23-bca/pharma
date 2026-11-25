@@ -14,8 +14,13 @@ export const setAccessToken = (token) => {
 
 export const getAccessToken = () => currentAccessToken;
 
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? "https://pharma-nxr1.onrender.com" : "http://localhost:5000")
+).replace(/\/+$/, "");
+
 export const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000",
+  baseURL: API_BASE_URL,
   withCredentials: true, // Sends HTTP-only refreshToken cookies
   headers: {
     "Content-Type": "application/json",

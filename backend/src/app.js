@@ -18,6 +18,7 @@ const dashboardRoutes = require('./routes/dashboard.routes');
 const uploadRoutes = require('./routes/upload.routes');
 
 const app = express();
+app.set('trust proxy', 1);
 
 // ============================================================================
 // SECURITY LAYER ARCHITECTURE
@@ -122,26 +123,34 @@ app.use((req, res, next) => {
   next();
 });
 
-// Allowed origins for CORS (supports Vite default ports)
+// Allowed origins for CORS (supports Vercel production, CLIENT_URL, and Vite dev ports)
 const allowedOrigins = [
-  process.env.CLIENT_URL,
+  ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',') : []),
+  'https://pharma-zk37.vercel.app',
   'http://localhost:5173',
   'http://localhost:5174',
   'http://localhost:3000',
   'http://127.0.0.1:5173',
-].filter(Boolean);
+]
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
 
 // CORS Middlewares
 app.use(
   cors({
     origin: (origin, callback) => {
-      // allow requests with no origin (like mobile apps or curl)
+      // Allow requests with no origin (like mobile apps or curl)
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
-      return callback(null, true); // Permissive in dev
+      if (process.env.NODE_ENV !== 'production') {
+        return callback(null, true); // Permissive in dev
+      }
+      return callback(new Error(`CORS policy: Origin ${origin} not allowed`));
     },
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   })
 );
 
